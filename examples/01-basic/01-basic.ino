@@ -4,11 +4,11 @@
 static DV_DualHoldState holdState;
 static const int BUTTON_PIN = 2;
 
-void onHold500() {
+void onHold500(void*) {
   Serial.println("Held for 500ms!");
 }
 
-void onHold1000() {
+void onHold1000(void*) {
   Serial.println("Held for 1000ms!");
 }
 

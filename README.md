@@ -42,14 +42,36 @@ DV_DualHoldState holdState;
 holdState.init(delay1, callback1, delay2, callback2);
 ```
 
+All callbacks have the signature `void (*callback)(void*)`. Contexts are optional trailing arguments, defaulting to `nullptr`.
+
 | Parameter | Description |
 |---|---|
 | `delay1` | Time in milliseconds before `callback1` fires |
-| `callback1` | Function called after `delay1` ms of continuous hold |
+| `callback1` | `void (*)(void*)` called after `delay1` ms of continuous hold |
 | `delay2` | Time in milliseconds from press start before `callback2` fires |
-| `callback2` | Function called after `delay2` ms — omit to use a single threshold |
+| `callback2` | `void (*)(void*)` — omit to use a single threshold |
+| `context1` | Pointer passed to `callback1` — optional, defaults to `nullptr` |
+| `context2` | Pointer passed to `callback2` — optional, defaults to `nullptr` |
 
-> The second event is disabled by passing `callback2 = nullptr`, not by setting `delay2 = 0`. A `delay2` of `0` is valid and will fire immediately on press.
+> The second event is disabled by passing `callback2 = nullptr`. A `delay2` of `0` is valid and fires immediately on press.
+
+### Without context
+
+```cpp
+void onHold500(void*) { Serial.println("500ms!"); }
+
+holdState.init(500, onHold500, 1000, onHold1000);
+```
+
+### With context (`this`)
+
+```cpp
+static void onStopHold(void* ctx) {
+  static_cast<MyClass*>(ctx)->handleStop();
+}
+
+holdState.init(500, onStopHold, 1000, onResetHold, this);
+```
 
 ### `update(bool state)`
 
@@ -68,11 +90,11 @@ On release (`false`), the internal state resets automatically — ready for the 
 static DV_DualHoldState holdState;
 static const int BUTTON_PIN = 2;
 
-void onHold500() {
+void onHold500(void*) {
   Serial.println("Held for 500ms!");
 }
 
-void onHold1000() {
+void onHold1000(void*) {
   Serial.println("Held for 1000ms!");
 }
 
@@ -80,10 +102,8 @@ void setup() {
   Serial.begin(115200);
   pinMode(BUTTON_PIN, INPUT_PULLUP);
   holdState.init(
-    500,
-    onHold500,
-    1000,
-    onHold1000
+    500, onHold500, nullptr,
+    1000, onHold1000, nullptr
   );
 }
 
@@ -105,8 +125,8 @@ With this setup:
 | Method | Description |
 |---|---|
 | `DV_DualHoldState()` | Default constructor — configure later with `init()` |
-| `DV_DualHoldState(delay1, cb1, delay2, cb2)` | Inline constructor with one or two thresholds |
-| `init(delay1, cb1, delay2, cb2)` | Configure or reconfigure the object — resets all internal state |
+| `DV_DualHoldState(delay1, cb1, delay2, cb2, ctx1, ctx2)` | Inline constructor |
+| `init(delay1, cb1, delay2, cb2, ctx1, ctx2)` | Configure or reconfigure — resets all internal state |
 | `update(bool state)` | Drive the state machine — call every `loop()` |
 
 ---

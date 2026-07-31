@@ -5,18 +5,23 @@
 class DV_DualHoldState {
   public:
     static constexpr uint8_t MAX_EVENTS = 2;
+
     DV_DualHoldState();
-    explicit DV_DualHoldState(
+    DV_DualHoldState(
       unsigned long delay1,
-      void (*callback1)(),
+      void (*callback1)(void*),
       unsigned long delay2 = 0,
-      void (*callback2)() = nullptr
+      void (*callback2)(void*) = nullptr,
+      void* context1 = nullptr,
+      void* context2 = nullptr
     );
     void init(
       unsigned long delay1,
-      void (*callback1)(),
+      void (*callback1)(void*),
       unsigned long delay2 = 0,
-      void (*callback2)() = nullptr
+      void (*callback2)(void*) = nullptr,
+      void* context1 = nullptr,
+      void* context2 = nullptr
     );
 
     void update(bool state);
@@ -26,7 +31,8 @@ class DV_DualHoldState {
       unsigned long delay = 0;
       unsigned long deadline = 0;
       bool isTriggered = false;
-      void (*callback)() = nullptr;
+      void (*callback)(void*) = nullptr;
+      void* context = nullptr;
     };
 
     uint8_t _eventCount = 0;

@@ -6,14 +6,14 @@ static bool event2Triggered = false;
 static unsigned long event1Time = 0;
 static unsigned long event2Time = 0;
 
-void onEvent1() {
+void onEvent1(void*) {
 	event1Triggered = true;
 	event1Time = millis();
 	Serial.print("Event 1 triggered at ");
 	Serial.println(event1Time);
 }
 
-void onEvent2() {
+void onEvent2(void*) {
 	event2Triggered = true;
 	event2Time = millis();
 	Serial.print("Event 2 triggered at ");
