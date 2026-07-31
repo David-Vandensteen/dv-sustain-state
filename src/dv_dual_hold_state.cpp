@@ -1,23 +1,43 @@
 #include <Arduino.h>
 #include <dv_dual_hold_state.h>
 
+DV_DualHoldState::DV_DualHoldState() {}
+
 DV_DualHoldState::DV_DualHoldState(
 	unsigned long delay1,
 	void (*callback1)(),
 	unsigned long delay2,
 	void (*callback2)()
 ) {
-	if (callback1 != nullptr) {
-		_events[_eventCount].delay = delay1;
-		_events[_eventCount].callback = callback1;
-		++_eventCount;
-	}
+	init(delay1, callback1, delay2, callback2);
+}
 
-	if (_eventCount < MAX_EVENTS && callback2 != nullptr) {
-		_events[_eventCount].delay = delay2;
-		_events[_eventCount].callback = callback2;
-		++_eventCount;
-	}
+void DV_DualHoldState::init(
+  unsigned long delay1,
+  void (*callback1)(),
+  unsigned long delay2,
+  void (*callback2)()
+) {
+  _eventCount = 0;
+  _isInitialized = false;
+  _allTriggered = false;
+
+  for (uint8_t i = 0; i < MAX_EVENTS; ++i) {
+    _events[i].isTriggered = false;
+    _events[i].deadline = 0;
+  }
+
+  if (callback1 != nullptr) {
+    _events[_eventCount].delay = delay1;
+    _events[_eventCount].callback = callback1;
+    ++_eventCount;
+  }
+
+  if (_eventCount < MAX_EVENTS && callback2 != nullptr) {
+    _events[_eventCount].delay = delay2;
+    _events[_eventCount].callback = callback2;
+    ++_eventCount;
+  }
 }
 
 void DV_DualHoldState::update(bool state) {

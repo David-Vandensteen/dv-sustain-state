@@ -31,13 +31,15 @@ Arduino library to trigger callbacks based on how long a button is held. Non-blo
 
 ### Constructor
 
+Two forms are available:
+
 ```cpp
-DV_DualHoldState(
-  unsigned long delay1,
-  void (*callback1)(),
-  unsigned long delay2 = 0,
-  void (*callback2)() = nullptr
-);
+// Inline initialization
+DV_DualHoldState holdState(delay1, callback1, delay2, callback2);
+
+// Deferred initialization (useful for global objects)
+DV_DualHoldState holdState;
+holdState.init(delay1, callback1, delay2, callback2);
 ```
 
 | Parameter | Description |
@@ -60,9 +62,11 @@ On release (`false`), the internal state resets automatically — ready for the 
 ## Example
 
 ```cpp
+#include <Arduino.h>
 #include <dv_dual_hold_state.h>
 
-const int BUTTON_PIN = 2;
+static DV_DualHoldState holdState;
+static const int BUTTON_PIN = 2;
 
 void onHold500() {
   Serial.println("Held for 500ms!");
@@ -72,11 +76,15 @@ void onHold1000() {
   Serial.println("Held for 1000ms!");
 }
 
-DV_DualHoldState holdState(500, onHold500, 1000, onHold1000);
-
 void setup() {
   Serial.begin(115200);
   pinMode(BUTTON_PIN, INPUT_PULLUP);
+  holdState.init(
+    500,
+    onHold500,
+    1000,
+    onHold1000
+  );
 }
 
 void loop() {
@@ -96,7 +104,9 @@ With this setup:
 
 | Method | Description |
 |---|---|
-| `DV_DualHoldState(delay1, cb1, delay2, cb2)` | Create a hold state with one or two thresholds |
+| `DV_DualHoldState()` | Default constructor — configure later with `init()` |
+| `DV_DualHoldState(delay1, cb1, delay2, cb2)` | Inline constructor with one or two thresholds |
+| `init(delay1, cb1, delay2, cb2)` | Configure or reconfigure the object — resets all internal state |
 | `update(bool state)` | Drive the state machine — call every `loop()` |
 
 ---

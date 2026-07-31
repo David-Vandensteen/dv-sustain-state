@@ -3,11 +3,8 @@
 
 static bool event1Triggered = false;
 static bool event2Triggered = false;
-static bool event3Triggered = false;
-
 static unsigned long event1Time = 0;
 static unsigned long event2Time = 0;
-static unsigned long event3Time = 0;
 
 void onEvent1() {
 	event1Triggered = true;
@@ -21,13 +18,6 @@ void onEvent2() {
 	event2Time = millis();
 	Serial.print("Event 2 triggered at ");
 	Serial.println(event2Time);
-}
-
-void onEvent3() {
-	event3Triggered = true;
-	event3Time = millis();
-	Serial.print("Event 3 triggered at ");
-	Serial.println(event3Time);
 }
 
 static DV_DualHoldState sustainState(500, onEvent1, 1200, onEvent2);
@@ -82,8 +72,6 @@ void loop() {
 
 	assertBool("Event 1 should trigger", true, event1Triggered);
 	assertBool("Event 2 should trigger", true, event2Triggered);
-	assertBool("Event 3 should not trigger (not configured)", false, event3Triggered);
-
 	if (event1Triggered) {
 		assertMinDelay("Event 1 delay", 500, event1Time);
 	}

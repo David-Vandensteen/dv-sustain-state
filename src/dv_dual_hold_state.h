@@ -5,13 +5,20 @@
 class DV_DualHoldState {
   public:
     static constexpr uint8_t MAX_EVENTS = 2;
-
-    DV_DualHoldState(
+    DV_DualHoldState();
+    explicit DV_DualHoldState(
       unsigned long delay1,
       void (*callback1)(),
       unsigned long delay2 = 0,
       void (*callback2)() = nullptr
     );
+    void init(
+      unsigned long delay1,
+      void (*callback1)(),
+      unsigned long delay2 = 0,
+      void (*callback2)() = nullptr
+    );
+
     void update(bool state);
 
   private:

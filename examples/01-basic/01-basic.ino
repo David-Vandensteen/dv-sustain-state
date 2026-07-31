@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include <dv_dual_hold_state.h>
 
+static DV_DualHoldState holdState;
 static const int BUTTON_PIN = 2;
 
 void onHold500() {
@@ -11,16 +12,15 @@ void onHold1000() {
   Serial.println("Held for 1000ms!");
 }
 
-static DV_DualHoldState holdState(
-  500,
-  onHold500,
-  1000,
-  onHold1000
-);
-
 void setup() {
   Serial.begin(115200);
   pinMode(BUTTON_PIN, INPUT_PULLUP);
+  holdState.init(
+    500,
+    onHold500,
+    1000,
+    onHold1000
+  );
 }
 
 void loop() {
